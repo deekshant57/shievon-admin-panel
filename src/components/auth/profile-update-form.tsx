@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import Input from '@/components/ui/input';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import Button from '@/components/ui/button';
 import Description from '@/components/ui/description';
 import Card from '@/components/common/card';
@@ -14,6 +15,7 @@ import { adminOnly, getAuthCredentials, hasAccess } from '@/utils/auth-utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { profileValidationSchema } from './profile-validation-schema';
 import PhoneNumberInput from '@/components/ui/phone-input';
+import { getApiErrorMessage } from '@/data/client/http-client';
 
 type FormValues = {
   first_name: string;
@@ -36,7 +38,13 @@ type FormValues = {
 
 export default function ProfileUpdate({ me }: any) {
   const { t } = useTranslation();
-  const { mutate: updateUser, isLoading: loading } = useUpdateMeMutation();
+  const {
+    mutate: updateUser,
+    isLoading: loading,
+    error: updateError,
+    reset: resetUpdate,
+  } = useUpdateMeMutation();
+  const [contactServerError, setContactServerError] = useState<string>();
   const { permissions } = getAuthCredentials();
   let permission = hasAccess(adminOnly, permissions);
 
@@ -68,7 +76,28 @@ export default function ProfileUpdate({ me }: any) {
     },
   });
 
+  const watchedContact = useWatch({ control, name: 'profile.contact' });
+
+  // Show a duplicate-mobile API error under the contact field.
+  useEffect(() => {
+    if (!updateError) {
+      return;
+    }
+    const message = getApiErrorMessage(updateError, null);
+    if (message && /mobile number/i.test(message)) {
+      setContactServerError(message);
+    }
+  }, [updateError]);
+
+  // Clear the server error once the vendor changes the contact number.
+  useEffect(() => {
+    setContactServerError(undefined);
+  }, [watchedContact]);
+
   async function onSubmit(values: FormValues) {
+    resetUpdate();
+    setContactServerError(undefined);
+
     const { first_name, last_name, profile } = values;
 
     const fullName =
@@ -194,7 +223,12 @@ export default function ProfileUpdate({ me }: any) {
             label={t('form:input-label-contact')}
             {...register('profile.contact')}
             control={control}
-            error={t(errors.profile?.contact?.message!)}
+            error={
+              contactServerError ||
+              (errors.profile?.contact?.message
+                ? t(errors.profile.contact.message)
+                : undefined)
+            }
           />
         </Card>
         <div className="w-full text-end">
