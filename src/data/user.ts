@@ -173,6 +173,10 @@ export const useUpdateMeMutation = () => {
     onSuccess: () => {
       toast.success(t('common:successfully-updated'));
     },
+    // Show the API error, including a mobile number already used by another account.
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error));
+    },
     // Only refetch the current user after updating own profile.
     onSettled: () => {
       queryClient.invalidateQueries(API_ENDPOINTS.ME);
