@@ -60,14 +60,27 @@ const ShopProfileHero = ({
   return (
     <Card className={cn('overflow-hidden border-border/60 shadow-sm', className)}>
       <div className="relative h-28 overflow-hidden bg-muted/40 lg:h-32">
-        <Image
-          src={cover_image?.original ?? '/shop-fallback-cover-photo.png'}
-          height={600}
-          width={1200}
-          sizes="(max-width: 768px) 100vw"
-          alt={name ?? ''}
-          className="h-full w-full object-cover"
-        />
+        {cover_image?.video ? (
+          <video
+            src={cover_image.video}
+            poster={cover_image?.original ?? '/shop-fallback-cover-photo.png'}
+            className="h-full w-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+          />
+        ) : (
+          <Image
+            src={cover_image?.original ?? '/shop-fallback-cover-photo.png'}
+            height={600}
+            width={1200}
+            sizes="(max-width: 768px) 100vw"
+            alt={name ?? ''}
+            className="h-full w-full object-cover"
+          />
+        )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
         <div className="absolute right-3 top-3">
           <Badge

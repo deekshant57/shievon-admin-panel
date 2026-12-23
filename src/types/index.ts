@@ -599,6 +599,8 @@ export interface IImage {
   id: string;
   thumbnail: string;
   original: string;
+  /** Shop banner video URL from GET shop; null when no video is set. */
+  video?: string | null;
 }
 
 export interface ServiceScheduleEntry {
@@ -2574,6 +2576,8 @@ export interface ShopInput {
   logo?: AttachmentInput;
   /** Sent on update; attachment id or null. */
   cover_image_id?: number | null;
+  /** Sent on create/update; video_uploads id from POST /attachments/videos, or null to remove. */
+  cover_video_id?: number | null;
   /** Sent on update; attachment id or null. */
   logo_id?: number | null;
   is_serviceable?: boolean;

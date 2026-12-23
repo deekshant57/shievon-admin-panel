@@ -50,17 +50,30 @@ const ShopCard: React.FC<ShopCardProps> = ({ shop }) => {
     <Card className="group overflow-hidden border-border/60 shadow-sm transition-shadow hover:shadow-md">
       <Link href={href} className="block">
         <div className="relative h-24 overflow-hidden bg-muted/40">
-          <Image
-            alt={shop?.name as string}
-            src={shop?.cover_image?.original ?? '/topographic.svg'}
-            fill
-            sizes="(max-width: 768px) 100vw, 320px"
-            className={cn(
-              shop?.cover_image?.original
-                ? 'object-cover transition-transform duration-300 group-hover:scale-[1.02]'
-                : 'object-contain object-center p-4',
-            )}
-          />
+          {shop?.cover_image?.video ? (
+            <video
+              src={shop.cover_image.video}
+              poster={shop?.cover_image?.original ?? '/topographic.svg'}
+              className="h-full w-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            />
+          ) : (
+            <Image
+              alt={shop?.name as string}
+              src={shop?.cover_image?.original ?? '/topographic.svg'}
+              fill
+              sizes="(max-width: 768px) 100vw, 320px"
+              className={cn(
+                shop?.cover_image?.original
+                  ? 'object-cover transition-transform duration-300 group-hover:scale-[1.02]'
+                  : 'object-contain object-center p-4',
+              )}
+            />
+          )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
           <div className="absolute right-3 top-3">
             <Badge

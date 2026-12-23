@@ -2,6 +2,9 @@ import * as socialIcons from '@/components/icons/social';
 import FormSection from '@/components/page/form-section';
 import ActionButton from '@/components/ui/action-button';
 import FileInput from '@/components/ui/file-input';
+import ShopCoverVideoInput, {
+  ShopCoverVideoValue,
+} from '@/components/shop/shop-cover-video-input';
 import Input from '@/components/ui/input';
 import Label from '@/components/ui/label';
 import Select from '@/components/ui/select/select';
@@ -101,6 +104,7 @@ type FormValues = {
   slug: string;
   description: string;
   cover_image: any;
+  cover_video: ShopCoverVideoValue | null;
   logo: any;
   balance: BalanceInput;
   address: UserAddressInput;
@@ -158,6 +162,25 @@ const resolveAttachmentIdForUpdate = (
   return undefined;
 };
 
+/**
+ * Shop GET returns cover_image.video as a URL only (no id).
+ * - new upload with id → send cover_video_id
+ * - cleared → send null
+ * - unchanged existing URL → omit so the API keeps the current video
+ */
+const resolveCoverVideoIdForUpdate = (
+  currentValue: ShopCoverVideoValue | null | undefined,
+  initialUrl?: string | null,
+): number | null | undefined => {
+  if (currentValue?.id != null) {
+    return Number(currentValue.id);
+  }
+  if (!currentValue?.url) {
+    return initialUrl ? null : undefined;
+  }
+  return undefined;
+};
+
 const ShopForm = ({ initialValues }: { initialValues?: Shop }) => {
   const { t } = useTranslation();
   const { mutate: createShop, isLoading: creating } = useCreateShopMutation();
@@ -186,9 +209,17 @@ const ShopForm = ({ initialValues }: { initialValues?: Shop }) => {
           defaultValues: {
             ...initialValues,
             logo: getFormattedImage(initialValues?.logo as IImage),
-            cover_image: getFormattedImage(
-              initialValues?.cover_image as IImage,
-            ),
+            cover_image: (() => {
+              const formatted = getFormattedImage(
+                initialValues?.cover_image as IImage,
+              );
+              if (!formatted) return formatted;
+              const { video: _video, ...imageOnly } = formatted as IImage;
+              return imageOnly;
+            })(),
+            cover_video: initialValues?.cover_image?.video
+              ? { url: initialValues.cover_image.video }
+              : null,
             timings: {
               open: initialValues?.timings?.open ?? '09:00',
               close: initialValues?.timings?.close ?? '18:00',
@@ -631,7 +662,7 @@ const ShopForm = ({ initialValues }: { initialValues?: Shop }) => {
       );
     }
     if (initialValues) {
-      const { cover_image, logo, address: _address, settings: _settings, ...restValues } = values;
+      const { cover_image, cover_video, logo, address: _address, settings: _settings, ...restValues } = values;
       const paymentInfo = values.balance?.payment_info;
       const payload = {
         id: initialValues?.id as string,
@@ -657,6 +688,13 @@ const ShopForm = ({ initialValues }: { initialValues?: Shop }) => {
       if (nextLogoId !== undefined) {
         payload.logo_id = nextLogoId;
       }
+      const nextCoverVideoId = resolveCoverVideoIdForUpdate(
+        cover_video,
+        initialValues?.cover_image?.video,
+      );
+      if (nextCoverVideoId !== undefined) {
+        payload.cover_video_id = nextCoverVideoId;
+      }
 
       updateShop(payload);
 
@@ -674,7 +712,7 @@ const ShopForm = ({ initialValues }: { initialValues?: Shop }) => {
         });
       }
     } else {
-      const { cover_image, logo, address: _address, settings: _settings, ...restValues } = values;
+      const { cover_image, cover_video, logo, address: _address, settings: _settings, ...restValues } = values;
       createShop({
         ...restValues,
         address: normalizedAddress,
@@ -686,6 +724,8 @@ const ShopForm = ({ initialValues }: { initialValues?: Shop }) => {
         logo_id: logo?.id != null ? Number(logo.id) : null,
         cover_image_id:
           cover_image?.id != null ? Number(cover_image.id) : null,
+        cover_video_id:
+          cover_video?.id != null ? Number(cover_video.id) : null,
       });
     }
   }
@@ -768,6 +808,23 @@ const ShopForm = ({ initialValues }: { initialValues?: Shop }) => {
           control={control}
           multiple={false}
           skipDeleteOnRemove
+        />
+      </FormSection>
+
+      <FormSection
+        title={t('form:shop-cover-video-title')}
+        details={t('form:shop-cover-video-help-text')}
+      >
+        <Controller
+          name="cover_video"
+          control={control}
+          defaultValue={null}
+          render={({ field }) => (
+            <ShopCoverVideoInput
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
         />
       </FormSection>
 
