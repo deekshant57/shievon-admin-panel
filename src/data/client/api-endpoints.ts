@@ -143,4 +143,5 @@ export const API_ENDPOINTS = {
   TRANSFER_SHOP_OWNERSHIP: 'transfer-shop-ownership',
   OWNERSHIP_TRANSFER: 'ownership-transfer',
   ADMIN_DELIVERY_ISSUES: 'admin/delivery-issues',
+  ADMIN_STORIES: 'admin/stories',
 };

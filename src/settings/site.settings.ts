@@ -150,6 +150,12 @@ export const siteSettings = {
             icon: 'MyShopIcon',
             permission: adminAndOwnerOnly,
           },
+          {
+            href: Routes.stories,
+            label: 'Stories',
+            icon: 'MyShopIcon',
+            permission: adminOnly,
+          },
         ],
       },
 
